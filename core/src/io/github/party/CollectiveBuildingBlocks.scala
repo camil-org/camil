@@ -3,6 +3,12 @@ package io.github.party
 import Collective.*
 
 object CollectiveBuildingBlocks:
+
+  def share[V](using vm: VM, c: Collective)(initial: V)(f: Field[vm.DeviceId, V] ->{c, vm} V): V =
+    rep(initial): v =>
+      val neighborValues = nbr(v)
+      f(neighborValues)
+
   trait DistanceSensor:
     def nbrRange(using c: Collective, vm: VM): Field[vm.DeviceId, Double]
 
