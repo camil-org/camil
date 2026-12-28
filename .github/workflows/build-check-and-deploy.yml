@@ -32,22 +32,22 @@ jobs:
         run: ./mill __.test
 
   qa:
+    if: false # Currently QA tools are not aware of capture checking, so they fail because of parsing errors
     name: Code Quality Analysis
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest] # , windows-latest]
+        os: [macos-15, ubuntu-24.04, windows-2025]
         java: ["21", "25"]
     steps:
       - *checkout
       - *setup-java
       - *mill-cache
       - name: Run Code Quality Analysis
-        run: "true" # Currently QA tools are not aware of capture checking, so they fail because of parsing errors.
-        # run: |
-        #   ./mill mill.scalalib.scalafmt/checkFormatAll
-        #   ./mill __.fix --check
+        run: |
+          ./mill mill.scalalib.scalafmt/checkFormatAll
+          ./mill __.fix --check
 
   success:
     runs-on: ubuntu-24.04
