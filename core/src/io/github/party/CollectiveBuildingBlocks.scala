@@ -57,6 +57,17 @@ object CollectiveBuildingBlocks:
       .foldLeft(zero)(combine)
       combine(local, childValues)
 
+  def S(grain: Double)(using vm: VM, c: Collective, d: DistanceSensor): Boolean =
+    val local = (vm.deviceId, 0.0)
+    val (leader, _) = share(local): candidates =>
+      candidates
+        .combine(d.nbrRange) { case ((id, dist), range) => (id, dist + range) }
+        .withoutSelf
+        .values
+        .filter((_, dist) => dist <= grain)
+        .foldLeft(local)(Ordering[(vm.DeviceId, Double)].min)
+    leader == vm.deviceId
+
   private def findParent[DeviceId, D: Ordering](potential: Field[DeviceId, D]): Option[DeviceId] =
     val localPotential = potential.localValue
     potential.withoutSelf

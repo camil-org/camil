@@ -21,7 +21,7 @@ enum NetworkError(val message: String) extends Throwable(message):
   case RuntimeError[E](error: E) extends NetworkError(s"Runtime error: $error")
 
 trait Network extends SharedCapability:
-  type PeerAddress
+  type PeerAddress: Ordering
 
   def reachablePeers: Set[PeerAddress]
   def reachablePeersOf[P <: Peer: PeerTag]: Set[PeerAddress]

@@ -1,9 +1,13 @@
 package io.github.party
 
-import scala.concurrent.duration.Duration
-import scala.concurrent.duration.DurationDouble
+import java.util.concurrent.Executors
+
+import scala.concurrent.duration.{ Duration, DurationDouble }
+import scala.concurrent.{ Await, ExecutionContext, Future }
 
 import io.github.party.Collective
+import io.github.party.CollectiveBuildingBlocks.{ DistanceSensor, S }
+import io.github.party.CollectiveExampleSupport.awaitLatest
 import io.github.party.distributed.InMemoryNetwork
 import io.github.party.handlers.CollectiveHandler
 import io.github.party.handlers.PlacementTypeHandler
@@ -17,14 +21,7 @@ import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.on
 import io.github.party.raise.Raise
-import io.github.party.CollectiveBuildingBlocks.{ distanceTo, share, DistanceSensor }
-import io.github.party.Collective.branch
 import io.github.party.signal.Signal
-import io.github.party.CollectiveExampleSupport.awaitLatest
-import scala.concurrent.Future
-import scala.concurrent.Await
-import scala.concurrent.ExecutionContext
-import java.util.concurrent.Executors
 
 object LeaderElection:
   given ExecutionContext = ExecutionContext.fromExecutor(Executors.newVirtualThreadPerTaskExecutor())
@@ -42,17 +39,6 @@ object LeaderElection:
   def election(grain: Double)(using Network, Collective, Placement, DistanceSensor): Signal[Boolean] on Node =
     Collective[Node](0.5.second):
       S(grain)
-
-  def S(using vm: VM, c: Collective, d: DistanceSensor)(grain: Double): Boolean =
-    val minID = minId
-    branch(distanceTo(mid == minID) < grain) { mid == minID } { S(grain) }
-
-  def minId(using vm: VM, c: Collective): Int =
-    share(mid): nbrMinIds =>
-      val minId = nbrMinIds.min
-      math.min(minId, mid)
-
-  private def mid(using vm: VM): Int = vm.deviceId.toString.toInt // TODO: fix this hack
 
   def leaderElectionApp(using Network, Placement, Collective) =
     given DistanceSensor = NbrSensor.fromDevicePositions(devicePositions)
