@@ -16,7 +16,7 @@ import scala.caps.SharedCapability
 sealed trait VM extends Stateful, SharedCapability:
   type ValueTree = Map[String, Any]
   type Path = String
-  type DeviceId
+  type DeviceId: Ordering
 
   private var context: Map[Path, Map[DeviceId, Any]] = Map.empty
   private val messages = mutable.Map.empty[Path, Any]
