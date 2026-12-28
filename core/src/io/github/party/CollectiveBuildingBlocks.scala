@@ -31,10 +31,10 @@ object CollectiveBuildingBlocks:
   def distanceTo(source: Boolean)(using vm: VM, c: Collective, sensor: DistanceSensor) =
     G(
       source, 
-      initial = 0.0, 
-      acc = _ + sensor.nbrRange.minWithoutSelf(Double.MaxValue), 
+      initial = (vm.deviceId, 0.0), 
+      acc = (nearest, dist) => (vm.deviceId, dist + sensor.nbrRange(nearest).getOrElse(Double.MaxValue)),
       metric = () => sensor.nbrRange
-    )
+    )._2
 
   def broadcast[V](source: Boolean, value: V)(using vm: VM, c: Collective, sensor: DistanceSensor) =
     G(source, initial = value, acc = identity, metric = () => sensor.nbrRange)
