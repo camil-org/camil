@@ -3,6 +3,12 @@ package io.github.party
 import Collective.*
 
 object CollectiveBuildingBlocks:
+
+  def share[V](using vm: VM, c: Collective)(initial: V)(f: Field[vm.DeviceId, V] ->{c, vm} V): V =
+    rep(initial): v =>
+      val neighborValues = nbr(v)
+      f(neighborValues)
+
   trait DistanceSensor:
     def nbrRange(using c: Collective, vm: VM): Field[vm.DeviceId, Double]
 
@@ -25,10 +31,10 @@ object CollectiveBuildingBlocks:
   def distanceTo(source: Boolean)(using vm: VM, c: Collective, sensor: DistanceSensor) =
     G(
       source, 
-      initial = 0.0, 
-      acc = _ + sensor.nbrRange.minWithoutSelf(Double.MaxValue), 
+      initial = (vm.deviceId, 0.0), 
+      acc = (nearest, dist) => (vm.deviceId, dist + sensor.nbrRange(nearest).getOrElse(Double.MaxValue)),
       metric = () => sensor.nbrRange
-    )
+    )._2
 
   def broadcast[V](source: Boolean, value: V)(using vm: VM, c: Collective, sensor: DistanceSensor) =
     G(source, initial = value, acc = identity, metric = () => sensor.nbrRange)
@@ -37,12 +43,13 @@ object CollectiveBuildingBlocks:
     broadcast(source, distanceTo(target))
 
   def C[D: Ordering, V](using vm: VM, c: Collective)(
-    potential: Field[vm.DeviceId, D],
+    potential: D,
     local: V, 
     combine: (V, V) ->{c, vm} V,
     zero: V
   ): V =
-    val neighborsParents = nbr(findParent(potential).getOrElse(vm.deviceId))
+    val neighborsPotential = nbr(potential)
+    val neighborsParents = nbr(findParent(neighborsPotential).getOrElse(vm.deviceId))
     rep(local): v =>
       val nValues = nbr(v)
       val childValues = neighborsParents.withoutSelf.collect:
@@ -56,3 +63,14 @@ object CollectiveBuildingBlocks:
       .minByOption(_._2)
       .filter((_, d) => summon[Ordering[D]].lt(d, localPotential))
       .map(_._1)
+
+  def S(grain: Double)(using vm: VM, c: Collective, d: DistanceSensor): Boolean =
+    val local = (vm.deviceId, 0.0)
+    val (leader, _) = share(local): candidates =>
+      candidates
+        .combine(d.nbrRange) { case ((id, dist), range) => (id, dist + range) }
+        .withoutSelf
+        .values
+        .filter((_, dist) => dist <= grain)
+        .foldLeft(local)(Ordering[(vm.DeviceId, Double)].min)
+    leader == vm.deviceId
