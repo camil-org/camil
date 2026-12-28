@@ -1,6 +1,6 @@
 //> using scala "3.7.3"
 //
-// Helper at `scala-cli run sloc-report.scala -- --help`
+// Helper at `scala-cli run .scripts/sloc-report.scala -- --help`
 
 import java.nio.file.{ Files, Path, Paths }
 import scala.collection.mutable.ListBuffer
@@ -10,6 +10,7 @@ import scala.sys.process.*
 final case class Mapping(
     source: String,
     target: String,
+    paradigm: String,
     sourceLines: Option[String] = None,
     targetLines: Option[String] = None,
     srcLines: Option[String] = None,
@@ -32,9 +33,10 @@ val HelpFlags = Set("-h", "--help")
 val Help =
   """Reports the SLOC of the case studies listed in examples-mapping.yml, comparing the original
     |implementations (source) with the CaMiL ones (target).
+    |Totals are given overall and by paradigm.
     |Blank lines and comments, license headers included, are not counted.
     |
-    |Usage: scala-cli run sloc-report.scala -- [options] [output-path]
+    |Usage: scala-cli run .scripts/sloc-report.scala -- [options] [output-path]
     |
     |Requires cloc on the PATH. Run it from the repository root.
     |
@@ -46,10 +48,10 @@ val Help =
     |  -h, --help    show this help
     |
     |Examples:
-    |  scala-cli run sloc-report.scala
-    |  scala-cli run sloc-report.scala -- out/report.txt
-    |  scala-cli run sloc-report.scala -- --with-src
-    |  scala-cli run sloc-report.scala -- --with-src out/report.txt
+    |  scala-cli run .scripts/sloc-report.scala
+    |  scala-cli run .scripts/sloc-report.scala -- out/report.txt
+    |  scala-cli run .scripts/sloc-report.scala -- --with-src
+    |  scala-cli run .scripts/sloc-report.scala -- --with-src out/report.txt
     |
     |Note: file types unknown to cloc are either counted by raw lines, blanks and comments included
     |(e.g. .jif, .at), or left out when the folder has other recognised files (e.g. .chh, .choral).""".stripMargin
@@ -79,7 +81,7 @@ def generateReport(args: Seq[String]): Unit =
     )
   }
 
-  val report = formatTable(results)
+  val report = formatByCaseStudy(results) + "\n\n" + formatByParadigm(results)
   println(report)
 
   val outputPath = outputArg.headOption.map(Paths.get(_)).getOrElse(repoRoot.resolve("sloc-report.txt"))
@@ -102,6 +104,7 @@ def readMappings(path: Path): List[Mapping] =
   val buffer = ListBuffer.empty[Mapping]
   var source: Option[String] = None
   var target: Option[String] = None
+  var paradigm: Option[String] = None
   var sourceLines: Option[String] = None
   var targetLines: Option[String] = None
   var srcLines: Option[String] = None
@@ -110,10 +113,11 @@ def readMappings(path: Path): List[Mapping] =
     for
       src <- source
       tgt <- target
-    do buffer += Mapping(src, tgt, sourceLines, targetLines, srcLines)
+    do buffer += Mapping(src, tgt, paradigm.getOrElse("Unknown"), sourceLines, targetLines, srcLines)
 
     source = None
     target = None
+    paradigm = None
     sourceLines = None
     targetLines = None
     srcLines = None
@@ -127,6 +131,7 @@ def readMappings(path: Path): List[Mapping] =
         key match
           case "source" => source = cleanMappingValue(value)
           case "target" => target = cleanMappingValue(value)
+          case "paradigm" => paradigm = cleanMappingValue(value)
           case "source_lines" => sourceLines = cleanMappingValue(value)
           case "target_lines" => targetLines = cleanMappingValue(value)
           case "src_lines" => srcLines = cleanMappingValue(value)
@@ -152,27 +157,10 @@ def countWithOptionalLines(path: Path, lineSpec: Option[String]): Either[String,
     case Some(spec) => clocCountForLineSpec(path, spec)
     case None => clocCount(path)
 
-/** Counts the files of the mapping's target, matched by name, in the Scala source set. */
+/** Counts the lines of the file in the Scala source set having the same name of the mapping's target. */
 def countInSourceSet(repoRoot: Path, mapping: Mapping): Either[String, Int] =
-  val target = repoRoot.resolve(mapping.target)
-  if !Files.exists(target) then Left("missing")
-  else if mapping.targetLines.nonEmpty && mapping.srcLines.isEmpty then Left("missing src_lines")
-  else
-    scalaFileNames(target) match
-      case Nil => Left("no Scala files")
-      case _ :: _ :: _ if mapping.srcLines.nonEmpty => Left("src_lines requires a single file")
-      case names =>
-        names.foldLeft[Either[String, Int]](Right(0)) { (total, name) =>
-          for
-            acc <- total
-            loc <- countWithOptionalLines(repoRoot.resolve(SrcRoot).resolve(name), mapping.srcLines)
-          yield acc + loc
-        }
-
-def scalaFileNames(path: Path): List[String] =
-  val stream = Files.walk(path)
-  try stream.iterator().asScala.filter(Files.isRegularFile(_)).map(_.getFileName.toString).filter(_.endsWith(".scala")).toList.sorted
-  finally stream.close()
+  val file = repoRoot.resolve(SrcRoot).resolve(Paths.get(mapping.target).getFileName)
+  mapping.srcLines.toRight("missing src_lines").flatMap(clocCountForLineSpec(file, _))
 
 def clocCountForLineSpec(path: Path, lineSpec: String): Either[String, Int] =
   if !Files.exists(path) then Left("missing")
@@ -267,22 +255,32 @@ def countFileLines(path: Path): Either[String, Int] =
   catch case e: Throwable => Left(s"line-count error: ${e.getMessage}")
 end countFileLines
 
-def formatTable(results: List[Result]): String =
-  val withSrc = results.exists(_.srcLoc.nonEmpty)
-  val header = Seq("Source", "Target", "Source SLOC", "Target SLOC") ++ Option.when(withSrc)("Src SLOC")
+def formatByCaseStudy(results: List[Result]): String =
   val rows = results.map { r =>
-    Seq(
-      r.mapping.source,
-      r.mapping.target,
-      r.sourceLoc.fold(identity, _.toString),
-      r.targetLoc.fold(identity, _.toString),
-    ) ++ r.srcLoc.map(_.fold(identity, _.toString))
+    Seq(r.mapping.source, r.mapping.target) ++ (Seq(r.sourceLoc, r.targetLoc) ++ r.srcLoc).map(_.fold(identity, _.toString))
   }
+  formatTable(Seq("Source", "Target") ++ slocHeader(results), rows, Seq("Total", "") ++ slocTotals(results))
 
-  val allRows = header +: rows
+/** Case studies mixing more paradigms are grouped on their own, so that each one is counted exactly once. */
+def formatByParadigm(results: List[Result]): String =
+  val rows = results.groupBy(_.mapping.paradigm).toList.sortBy(_._1).map { (paradigm, group) =>
+    Seq(paradigm, group.size.toString) ++ slocTotals(group)
+  }
+  formatTable(Seq("Paradigm", "Case studies") ++ slocHeader(results), rows, Seq("Total", results.size.toString) ++ slocTotals(results))
+
+def slocHeader(results: List[Result]): Seq[String] =
+  Seq("Source SLOC", "Target SLOC") ++ Option.when(results.exists(_.srcLoc.nonEmpty))("Src SLOC")
+
+def slocTotals(results: List[Result]): Seq[String] =
+  def total(counts: List[Either[String, Int]]) = counts.flatMap(_.toOption).sum.toString
+  Seq(total(results.map(_.sourceLoc)), total(results.map(_.targetLoc)))
+    ++ Option.when(results.exists(_.srcLoc.nonEmpty))(total(results.flatMap(_.srcLoc)))
+
+def formatTable(header: Seq[String], rows: List[Seq[String]], totals: Seq[String]): String =
+  val allRows = header +: rows :+ totals
   val widths = header.indices.map(i => allRows.map(_(i).length).max)
 
   def formatRow(row: Seq[String]) = row.zip(widths).map { case (cell, width) => cell.padTo(width, ' ') }.mkString(" | ")
   val divider = widths.map(w => "-" * w).mkString("-+-")
 
-  (formatRow(header) + "\n" + divider + "\n" + rows.map(formatRow).mkString("\n")).stripTrailing
+  (Seq(formatRow(header), divider) ++ rows.map(formatRow) ++ Seq(divider, formatRow(totals))).mkString("\n").stripTrailing

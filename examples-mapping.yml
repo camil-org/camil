@@ -1,72 +1,96 @@
 examples:
   - source: examples/case-studies/aggregate-counter/original
-    target: examples/case-studies/aggregate-counter/party
+    target: examples/case-studies/aggregate-counter/party/AggregateCounter.scala
+    target_lines: 1-36
+    src_lines: 1-30
     case: Aggregate Counter
     paradigm: Aggregate
-    citation: ???
+    citation: ""
 
   - source: ???
-    target: examples/case-studies/authenticated-chat/party
+    target: examples/case-studies/authenticated-chat/party/AuthenticatedChat.scala
+    target_lines: 1-86
+    src_lines: 1-81
     case: Authenticated Chat
     paradigm: "Choreography & Multitier"
     citation: ""
 
   - source: examples/case-studies/basic-chat/original
-    target: examples/case-studies/basic-chat/party
+    target: examples/case-studies/basic-chat/party/BasicChat.scala
+    target_lines: 1-99
+    src_lines: 1-95
     case: Basic Chat
     paradigm: Multitier
     citation: ""
 
   - source: examples/case-studies/shopping-list/original
-    target: examples/case-studies/shopping-list/party
+    target: examples/case-studies/shopping-list/party/ShoppingList.scala
+    target_lines: 1-188
+    src_lines: 1-184
     case: Shopping List
     paradigm: Multitier
     citation: ""
 
   - source: examples/case-studies/book-seller/original
-    target: examples/case-studies/book-seller/party
+    target: examples/case-studies/book-seller/party/BookSeller.scala
+    target_lines: 1-65
+    src_lines: 1-61
     case: Book Seller
     paradigm: Choreography
     citation: 10.1145/3607849
 
   - source: examples/case-studies/broadcasting/original
-    target: examples/case-studies/broadcasting/party
+    target: examples/case-studies/broadcasting/party/Broadcasting.scala
+    target_lines: 1-48
+    src_lines: 1-41
     case: Broadcasting
     paradigm: Aggregate
     citation: ""
 
   - source: examples/case-studies/card-game/original
-    target: examples/case-studies/card-game/party
+    target: examples/case-studies/card-game/party/CardGame.scala
+    target_lines: 1-204
+    src_lines: 1-199
     case: Card Game
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/channel/original
-    target: examples/case-studies/channel/party
+    target: examples/case-studies/channel/party/Channel.scala
+    target_lines: 1-55
+    src_lines: 1-46
     case: Channel
     paradigm: Aggregate
     citation: ""
 
   - source: examples/case-studies/chat-application/original
-    target: examples/case-studies/chat-application/party
+    target: examples/case-studies/chat-application/party/ChatApplication.scala
+    target_lines: 1-26
+    src_lines: 1-25
     case: Chat Application
     paradigm: Multitier
     citation: DBLP:journals/pacmpl/WeisenburgerKS18
 
   - source: examples/case-studies/chirper/original
-    target: examples/case-studies/chirper/party
+    target: examples/case-studies/chirper/party/Chirper.scala
+    target_lines: 1-132
+    src_lines: 1-128
     case: Chirper
     paradigm: Multitier
     citation: ""
 
   - source: examples/case-studies/chirper-inc/original
-    target: examples/case-studies/chirper-inc/party
+    target: examples/case-studies/chirper-inc/party/ChirperInc.scala
+    target_lines: 1-145
+    src_lines: 1-141
     case: Chirper Inc
     paradigm: Multitier
     citation: ""
 
   - source: examples/case-studies/dprio/original
-    target: examples/case-studies/dprio/party
+    target: examples/case-studies/dprio/party/Lottery.scala
+    target_lines: 1-210
+    src_lines: 1-206
     case: DPrio
     paradigm: Choreography
     citation: DBLP:journals/pacmpl/BatesKJSKN25
@@ -74,111 +98,151 @@ examples:
   - source: examples/case-studies/email-application/original
     target: examples/case-studies/email-application/party/EmailApplication.scala
     target_lines: 1-43
+    src_lines: 1-43
     case: Email Application
     paradigm: Multitier
     citation: DBLP:journals/pacmpl/WeisenburgerKS18
 
-  - source: examples/case-studies/email-system/original
-    target: examples/case-studies/email-system/party/EmailSystemMultitier.scala
-    target_lines: 1-53
+  - source: examples/case-studies/email-system/original/EmailSystem.choral
+    target: examples/case-studies/email-system/party/EmailSystemChoreo.scala
+    target_lines: 1-48
+    src_lines: 1-48
     case: Email System
-    paradigm: "Choreography & Multitier"
+    paradigm: Choreography
+    citation: DBLP:conf/ecoop/GiallorenzoMPRS21
+
+  - source: examples/case-studies/email-system/original/EmailSystem.scala
+    target: examples/case-studies/email-system/party/EmailSystemMultitier.scala
+    target_lines: 1-54
+    src_lines: 1-45
+    case: Email System
+    paradigm: Multitier
     citation: DBLP:conf/ecoop/GiallorenzoMPRS21
 
   - source: examples/case-studies/fan-in/original
-    target: examples/case-studies/fan-in/party
+    target: examples/case-studies/fan-in/party/FanIn.scala
+    target_lines: 1-72
+    src_lines: 1-68
     case: Fan-in
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/fan-out/original
-    target: examples/case-studies/fan-out/party
+    target: examples/case-studies/fan-out/party/FanOut.scala
+    target_lines: 1-76
+    src_lines: 1-72
     case: Fan-out
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/gmw/original
-    target: examples/case-studies/gmw/party
+    target: examples/case-studies/gmw/party/GMW.scala
+    target_lines: 1-191
+    src_lines: 1-187
     case: GMW
     paradigm: Choreography
     citation: DBLP:journals/pacmpl/BatesKJSKN25
 
   - source: examples/case-studies/guess-a-number/original
     target: examples/case-studies/guess-a-number/party/GuessANumber.scala
-    target_lines: 1-103
+    target_lines: 1-104
+    src_lines: 1-99
     case: Guess A Number
     paradigm: Multitier
     citation: ""
 
   - source: examples/case-studies/haste-chatbox/original
     target: examples/case-studies/haste-chatbox/party/HasteChatbox.scala
-    target_lines: 1-125
+    target_lines: 1-126
+    src_lines: 1-120
     case: Haste Chatbox
     paradigm: Multitier
     citation: ""
 
   - source: examples/case-studies/key-value-store/original
-    target: examples/case-studies/key-value-store/party
+    target: examples/case-studies/key-value-store/party/KeyValueStore.scala
+    target_lines: 1-73
+    src_lines: 1-64
     case: Key-value Store
     paradigm: Choreography
     citation: DBLP:journals/pacmpl/BatesKJSKN25,10.1145/3607849
 
   - source: examples/case-studies/lottery/original
-    target: examples/case-studies/lottery/party
+    target: examples/case-studies/lottery/party/Lottery.scala
+    target_lines: 1-210
+    src_lines: 1-206
     case: Lottery
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/main-worker/original
-    target: examples/case-studies/main-worker/party
+    target: examples/case-studies/main-worker/party/MasterWorker.scala
+    target_lines: 1-55
+    src_lines: 1-48
     case: Main-Worker
     paradigm: Multitier
     citation: DBLP:journals/pacmpl/WeisenburgerKS18
 
   - source: examples/case-studies/graffiti-rpc/original
-    target: examples/case-studies/graffiti-rpc/party
+    target: examples/case-studies/graffiti-rpc/party/GraffitiRPC.scala
+    target_lines: 1-104
+    src_lines: 1-100
     case: Graffiti RPC
     paradigm: Multitier
     citation: ""
 
   - source: examples/case-studies/graffiti-websockets/original
-    target: examples/case-studies/graffiti-websockets/party
+    target: examples/case-studies/graffiti-websockets/party/GraffitiWebSockets.scala
+    target_lines: 1-101
+    src_lines: 1-98
     case: Graffiti WebSockets
     paradigm: Multitier
     citation: ""
 
   - source: examples/case-studies/merge-sort/original
-    target: examples/case-studies/merge-sort/party
+    target: examples/case-studies/merge-sort/party/MergeSort.scala
+    target_lines: 1-270
+    src_lines: 1-266
     case: Merge Sort
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/multicast/original
-    target: examples/case-studies/multicast/party
+    target: examples/case-studies/multicast/party/Multicast.scala
+    target_lines: 1-67
+    src_lines: 1-64
     case: Multicast
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/neighbor-distances/original
-    target: examples/case-studies/neighbor-distances/party
+    target: examples/case-studies/neighbor-distances/party/DistanceToSource.scala
+    target_lines: 1-39
+    src_lines: 1-34
     case: Neighbor Distances
     paradigm: Aggregate
     citation: ""
 
   - source: examples/case-studies/neighbor-distances-obstacle/original
-    target: examples/case-studies/neighbor-distances-obstacle/party
+    target: examples/case-studies/neighbor-distances-obstacle/party/DistanceToSourceObstacle.scala
+    target_lines: 1-47
+    src_lines: 1-44
     case: Neighbor Distances Obstacle
     paradigm: Aggregate
     citation: ""
 
   - source: examples/case-studies/ping-pong/original
-    target: examples/case-studies/ping-pong/party
+    target: examples/case-studies/ping-pong/party/PingPong.scala
+    target_lines: 1-41
+    src_lines: 1-36
     case: Ping Pong
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/tic-tac-toe/original
-    target: examples/case-studies/tic-tac-toe/party
+    target: examples/case-studies/tic-tac-toe/party/TicTacToe.scala
+    target_lines: 1-176
+    src_lines: 1-169
     case: Tic Tac Toe
     paradigm: Choreography
     citation: ""
@@ -186,108 +250,143 @@ examples:
   - source: examples/case-studies/ticket-trader/original
     target: examples/case-studies/ticket-trader/party/TicketTrader.scala
     target_lines: 1-127
+    src_lines: 1-122
     case: Ticket Trader
     paradigm: Multitier
     citation: ""
 
   - source: examples/case-studies/token-ring/original
-    target: examples/case-studies/token-ring/party
+    target: examples/case-studies/token-ring/party/TokenRing.scala
+    target_lines: 1-106
+    src_lines: 1-94
     case: Token Ring
     paradigm: Multitier
     citation: DBLP:journals/pacmpl/WeisenburgerKS18
 
   - source: examples/case-studies/tweet-processing/original
-    target: examples/case-studies/tweet-processing/party
+    target: examples/case-studies/tweet-processing/party/TweetProcessing.scala
+    target_lines: 1-50
+    src_lines: 1-46
     case: Tweet Processing
     paradigm: Multitier
     citation: DBLP:journals/pacmpl/WeisenburgerKS18
 
   - source: examples/case-studies/buyer-seller-shipper/original
-    target: examples/case-studies/buyer-seller-shipper/party
+    target: examples/case-studies/buyer-seller-shipper/party/BuyerSellerShipper.scala
+    target_lines: 1-73
+    src_lines: 1-65
     case: Buyer Seller Shipper
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/consume-items/original
-    target: examples/case-studies/consume-items/party
+    target: examples/case-studies/consume-items/party/ConsumeItems.scala
+    target_lines: 1-48
+    src_lines: 1-44
     case: Consume Items
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/diffie-hellman/original
-    target: examples/case-studies/diffie-hellman/party
+    target: examples/case-studies/diffie-hellman/party/DiffieHellman.scala
+    target_lines: 1-49
+    src_lines: 1-45
     case: Diffie-Hellman
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/distributed-authentication/original
-    target: examples/case-studies/distributed-authentication/party
+    target: examples/case-studies/distributed-authentication/party/DistAuth.scala
+    target_lines: 1-87
+    src_lines: 1-83
     case: Distributed Authentication
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/hello-roles/original
-    target: examples/case-studies/hello-roles/party
+    target: examples/case-studies/hello-roles/party/HelloRoles.scala
+    target_lines: 1-30
+    src_lines: 1-25
     case: Hello Roles
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/karatsuba/original
-    target: examples/case-studies/karatsuba/party
+    target: examples/case-studies/karatsuba/party/Karatsuba.scala
+    target_lines: 1-133
+    src_lines: 1-132
     case: Karatsuba
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/quicksort/original
-    target: examples/case-studies/quicksort/party
+    target: examples/case-studies/quicksort/party/QuickSort.scala
+    target_lines: 1-90
+    src_lines: 1-86
     case: Quick Sort
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/remote-function/original
-    target: examples/case-studies/remote-function/party
+    target: examples/case-studies/remote-function/party/RemoteFunction.scala
+    target_lines: 1-40
+    src_lines: 1-36
     case: Remote Function
     paradigm: Choreography
     citation: ""
 
   - source: examples/case-studies/vitals-streaming/original
-    target: examples/case-studies/vitals-streaming/party
+    target: examples/case-studies/vitals-streaming/party/VitalsStreaming.scala
+    target_lines: 1-65
+    src_lines: 1-60
     case: Vitals Streaming
     paradigm: Choreography
     citation: ""
 
   - source: ???
-    target: examples/case-studies/smart-mobility/party
+    target: examples/case-studies/smart-mobility/party/SmartMobility.scala
+    target_lines: 1-440
+    src_lines: 1-448
     case: Smart Mobility
     paradigm: "Multitier & Aggregate & Choreography"
     citation: ""
 
   - source: examples/case-studies/collection/original
-    target: examples/case-studies/collection/party
+    target: examples/case-studies/collection/party/Collection.scala
+    target_lines: 1-35
+    src_lines: 1-34
     case: Collection
     paradigm: Aggregate
     citation: ""
 
   - source: examples/case-studies/collection-ids/original
-    target: examples/case-studies/collection-ids/party
+    target: examples/case-studies/collection-ids/party/CollectionIds.scala
+    target_lines: 1-39
+    src_lines: 1-38
     case: Collection IDs
     paradigm: Aggregate
     citation: ""
 
   - source: examples/case-studies/gradient-explicit-fields/original
-    target: examples/case-studies/gradient-explicit-fields/party
+    target: examples/case-studies/gradient-explicit-fields/party/GradientWithExplicitFields.scala
+    target_lines: 1-42
+    src_lines: 1-43
     case: Gradient With Explicit Fields
     paradigm: Aggregate
     citation: ""
 
   - source: examples/case-studies/count-neighbours/original
-    target: examples/case-studies/count-neighbours/party
+    target: examples/case-studies/count-neighbours/party/CountNeighbours.scala
+    target_lines: 1-31
+    src_lines: 1-31
     case: Count Neighbours
     paradigm: Aggregate
     citation: ""
 
   - source: examples/case-studies/max-id/original
-    target: examples/case-studies/max-id/party
+    target: examples/case-studies/max-id/party/MaxId.scala
+    target_lines: 1-31
+    src_lines: 1-31
     case: Max ID
     paradigm: Aggregate
     citation: ""
