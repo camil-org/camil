@@ -5,20 +5,15 @@ import java.util.concurrent.{ ConcurrentLinkedQueue, Executors, LinkedBlockingQu
 import scala.annotation.tailrec
 import scala.collection.concurrent.TrieMap
 import scala.collection.mutable
-import scala.concurrent.Await
-import scala.concurrent.ExecutionContext
-import scala.concurrent.Promise
 import scala.concurrent.duration.*
+import scala.concurrent.{ Await, ExecutionContext, Promise }
 
-import io.github.party.network.NetworkEvent
-import io.github.party.network.{ Identifier, Network, NetworkError }
+import io.github.party.network.*
 import io.github.party.peers.Peers.{ Peer, PeerTag, TiedWith }
 import io.github.party.raise.Raise
-import io.github.party.raise.Raise.ensure
-import io.github.party.raise.Raise.raise
-import io.github.party.signal.Emitter
-import io.github.party.signal.Signal
+import io.github.party.raise.Raise.{ ensure, raise }
 import io.github.party.signal.Signal.SignallingImpl
+import io.github.party.signal.{ Emitter, Signal }
 
 /**
  * In-memory network implementation simulating distributed peers communication.

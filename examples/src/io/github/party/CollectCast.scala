@@ -1,45 +1,39 @@
 package io.github.party
 
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.duration.Duration
-import scala.concurrent.duration.DurationDouble
+import scala.concurrent.duration.{ Duration, DurationDouble }
 
 import io.github.party.Collective
+import io.github.party.CollectiveBuildingBlocks.*
+import io.github.party.CollectiveExampleSupport.awaitLatest
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.CollectiveHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
+import io.github.party.handlers.{ CollectiveHandler, PlacementTypeHandler }
 import io.github.party.network.Network.peerAddress
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
-import io.github.party.placement.PlacementType
 import io.github.party.placement.PlacementType.on
 import io.github.party.raise.Raise
-import io.github.party.CollectiveBuildingBlocks.*
-import io.github.party.CollectiveBuildingBlocks.DistanceSensor
-import io.github.party.CollectiveExampleSupport.awaitLatest
 
 object CollectCast:
   type Node <: { type Tie <: Multiple[Node] }
 
-  /* 
+  /*
     node-1 (0,0) ------- node-2 (1.5, 0)
       |          \       /
     node-3 (0,1) - node-4 (1,1)
    */
   private val devicePositions = Map(
-      "node-1" -> (0.0, 0.0),
-      "node-2" -> (1.5, 0.0),
-      "node-3" -> (0.0, 1.0),
-      "node-4" -> (1.0, 1.0),
+    "node-1" -> (0.0, 0.0),
+    "node-2" -> (1.5, 0.0),
+    "node-3" -> (0.0, 1.0),
+    "node-4" -> (1.0, 1.0),
   )
 
   /** Each device flags `sense`; values flow down the gradient towards `sink`, which ends up with the total count. */
-  def collectCast(sink: Boolean, sense: Boolean)(using Network, Collective, PlacementType^, DistanceSensor) =
+  def collectCast(sink: Boolean, sense: Boolean)(using Network, Collective, Placement, DistanceSensor) =
     Collective[Node](0.5.second):
       C(potential = distanceTo(sink), local = if sense then 1 else 0, combine = _ + _, zero = 0)
 
@@ -50,7 +44,7 @@ object CollectCast:
       println(s"[${peerAddress}] $value")
 
   private def handleProgramForPeer[P <: Peer: PeerTag](net: Network)[V](
-    program: (Network, Placement, Collective, DistanceSensor) ?=> V
+      program: (Network, Placement, Collective, DistanceSensor) ?=> V,
   ): V =
     given Network = net
     given Raise[NetworkError] = Raise.rethrowError
@@ -72,3 +66,4 @@ object CollectCast:
         handleProgramForPeer[Node](net)(app)
     }
     scala.concurrent.Await.result(scala.concurrent.Future.sequence(futures), Duration.Inf)
+end CollectCast

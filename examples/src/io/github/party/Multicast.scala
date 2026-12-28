@@ -2,17 +2,15 @@ package io.github.party
 
 import scala.concurrent.*
 import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.duration.Duration
 
 import io.github.party.Choreography
 import io.github.party.Choreography.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.ChoreographyHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
-import io.github.party.network.NetworkError
+import io.github.party.handlers.{ ChoreographyHandler, PlacementTypeHandler }
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.*
@@ -84,9 +82,6 @@ object Multicast:
     val f2 = Future { handleProgramForPeer[Bob](bobNet)(multicastProtocol) }
     val f3 = Future { handleProgramForPeer[Carol](carolNet)(multicastProtocol) }
 
-    Await.result(
-      Future.sequence(Seq(f1, f2, f3)),
-      scala.concurrent.duration.Duration.Inf,
-    )
+    Await.result(Future.sequence(Seq(f1, f2, f3)), Duration.Inf)
     println("Multicast done.")
 end Multicast

@@ -1,22 +1,20 @@
 package io.github.party
 
 import java.util.concurrent.CountDownLatch
-import scala.concurrent.Await
+
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.duration.Duration
+import scala.concurrent.{ Await, Future }
 
 import io.github.party.GraffitiExampleSupport.*
 import io.github.party.Multitier
 import io.github.party.Multitier.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.MultitierHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
+import io.github.party.handlers.{ MultitierHandler, PlacementTypeHandler }
 import io.github.party.network.Network.peerAddress
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.on
 import io.github.party.raise.Raise
@@ -121,6 +119,6 @@ object GraffitiWebSockets:
     val carolFuture = Future { handleProgramForPeer[Client](carolNetwork)(graffitiWebSocketProtocol) }
 
     val all = Future.sequence(Seq(serverFuture, aliceFuture, bobFuture, carolFuture))
-    Await.result(all, scala.concurrent.duration.Duration.Inf)
+    Await.result(all, Duration.Inf)
     println("GraffitiWebSockets done.")
 end GraffitiWebSockets
