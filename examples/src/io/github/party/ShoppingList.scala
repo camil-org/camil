@@ -91,7 +91,7 @@ object ShoppingList:
           Thread.sleep(betweenCommandsDelayMs)
 
     val serverEventsOnServer = on[Server]:
-      val commandStreams = asLocalAll[Server, Client](commandsOnClient).toMap
+      val commandStreams = asLocalAll(commandsOnClient).toMap
       println(s"[Server] Tracking ${commandStreams.size} shopping client stream(s).")
 
       val mergedCommands = Signal.merge(commandStreams.values.toSeq)
@@ -161,8 +161,8 @@ object ShoppingList:
 
     on[Client]:
       val clientId = peerAddress.asInstanceOf[String]
-      val incomingReplies = asLocal[Client, Server](repliesOnServer)
-      val incomingStates = asLocal[Client, Server](statesOnServer)
+      val incomingReplies = asLocal(repliesOnServer)
+      val incomingStates = asLocal(statesOnServer)
       val done = CountDownLatch(2)
 
       incomingReplies.subscribe: reply =>

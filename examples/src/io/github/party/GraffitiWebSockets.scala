@@ -41,7 +41,7 @@ object GraffitiWebSockets:
           Thread.sleep(betweenActionsDelayMs)
 
     val broadcastsOnServer = on[Server]:
-      val strokeStreams = asLocalAll[Server, Client](strokesOnClient).toMap
+      val strokeStreams = asLocalAll(strokesOnClient).toMap
       println(s"[Server] Tracking ${strokeStreams.size} Graffiti WebSocket client stream(s).")
 
       val mergedStrokes = Signal.merge(strokeStreams.values.toSeq)
@@ -75,7 +75,7 @@ object GraffitiWebSockets:
 
     on[Client]:
       val clientId = peerAddress.asInstanceOf[String]
-      val incomingBroadcasts = asLocal[Client, Server](broadcastsOnServer)
+      val incomingBroadcasts = asLocal(broadcastsOnServer)
       val done = CountDownLatch(1)
       val lock = new AnyRef
       var rendered = List.empty[Draw]

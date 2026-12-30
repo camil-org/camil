@@ -49,7 +49,7 @@ object DistAuth:
 
     val validAtIP: Boolean on IP = on[IP]:
       registry.get(take(usernameAtIP)).exists(_.hash == take(passwordHashAtIP))
-    val valid = broadcast[IP, Boolean](validAtIP)
+    val valid = broadcast(validAtIP)
 
     if valid then
       val tokenAtIP: AuthToken on IP = on[IP]:

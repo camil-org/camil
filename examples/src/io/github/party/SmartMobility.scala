@@ -275,7 +275,7 @@ object SmartMobility:
       registration
 
     val issuedTokensAtCloud = on[Cloud]:
-      val registrations = asLocalAll[Cloud, Vehicle](registrationAtVehicle).values.toList.sortBy(_.vehicleId)
+      val registrations = asLocalAll(registrationAtVehicle).values.toList.sortBy(_.vehicleId)
       val issuedTokens = registrations.map: registration =>
         registration.vehicleId -> VehicleToken(s"token-${registration.vehicleId}")
       val registry = issuedTokens.toMap
@@ -329,7 +329,7 @@ object SmartMobility:
       take(state.latestProbe)
 
     on[Edge]:
-      val probes = asLocalAll[Edge, Vehicle](latestProbeAtVehicle).values.toList.flatten.sortBy(_.vehicleId)
+      val probes = asLocalAll(latestProbeAtVehicle).values.toList.flatten.sortBy(_.vehicleId)
       val segmentStatuses = buildSegmentStatuses(probes)
       val lightPlans = buildLightPlans(segmentStatuses)
       val snapshot = RoutingSnapshot(segmentStatuses, lightPlans)

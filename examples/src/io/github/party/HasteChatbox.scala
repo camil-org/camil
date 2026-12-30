@@ -59,7 +59,7 @@ object HasteChatbox:
         emitter.emit(Bye(sessionId))
 
     val deliveriesOnServer = on[Server]:
-      val commandStreams = asLocalAll[Server, Client](commandsOnClient).toMap
+      val commandStreams = asLocalAll(commandsOnClient).toMap
       println(s"[Server] Tracking ${commandStreams.size} client stream(s).")
 
       val mergedCommands = Signal.merge(commandStreams.values.toSeq)
@@ -99,7 +99,7 @@ object HasteChatbox:
 
     on[Client]:
       val sessionId = peerAddress.asInstanceOf[String]
-      val incomingDeliveries = asLocal[Client, Server](deliveriesOnServer)
+      val incomingDeliveries = asLocal(deliveriesOnServer)
       val mailbox = new LinkedBlockingQueue[String]()
       val closed = new AtomicBoolean(false)
 

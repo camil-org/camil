@@ -35,7 +35,7 @@ object VitalsStreaming:
   private def gather(remaining: List[VitalsMsg] on Device)(using Network, Placement, Choreography): Unit = Choreography:
     val hasNext: Boolean on Device = on[Device]:
       take(remaining).nonEmpty
-    if broadcast[Device, Boolean](hasNext) then
+    if broadcast(hasNext) then
       val nextAtDevice: VitalsMsg on Device = on[Device]:
         take(remaining).head
       val tailAtDevice: List[VitalsMsg] on Device = on[Device]:

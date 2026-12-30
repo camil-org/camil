@@ -104,7 +104,7 @@ object TicketTrader:
 
     on[Buyer]:
       val (preference, buyerLocation) = take(buyerSnapshot)
-      val allOffers = asLocalAll[Buyer, Vendor](vendorOffer).values.toList.sortBy(_.vendorId)
+      val allOffers = asLocalAll(vendorOffer).values.toList.sortBy(_.vendorId)
       println(s"[Buyer $peerAddress] Collected ${allOffers.size} offers.")
       allOffers.foreach: offer =>
         val offerDistance = distance(buyerLocation, offer.location)

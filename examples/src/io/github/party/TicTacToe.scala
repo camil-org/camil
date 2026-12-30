@@ -132,12 +132,12 @@ object TicTacToe:
     // PlayerX's turn
     val boardAfterX: Board on PlayerX = on[PlayerX]:
       brainX.think(board)
-    val boardX: Board = broadcast[PlayerX, Board](boardAfterX)
+    val boardX: Board = broadcast(boardAfterX)
     boardX.check match
       case Status.InProgress => // continue to PlayerO's turn
         val boardAfterO: Board on PlayerO = on[PlayerO]:
           brainO.think(boardX)
-        val boardO: Board = broadcast[PlayerO, Board](boardAfterO)
+        val boardO: Board = broadcast(boardAfterO)
         boardO.check match
           case Status.InProgress => gameLoop(boardO, brainX, brainO)
           case _ => boardO

@@ -43,7 +43,7 @@ object BuyerSellerShipper:
     val acceptedAtBuyer: Boolean on Buyer = on[Buyer]:
       val order = take(orderAtBuyer)
       take(quoteAtBuyer).exists(_.amount <= order.budget)
-    val accepted = broadcast[Buyer, Boolean](acceptedAtBuyer)
+    val accepted = broadcast(acceptedAtBuyer)
 
     if accepted then
       val operationAtBuyer: String on Buyer = on[Buyer]:

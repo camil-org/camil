@@ -57,7 +57,7 @@ object GuessANumber:
           emitter.emit(guess)
 
     val responsesOnServer = on[Server]:
-      val incomingGuesses = asLocal[Server, Client](guessesOnClient)
+      val incomingGuesses = asLocal(guessesOnClient)
       val (responseSignal, responseEmitter) = Signal.make[GuessResult]
       val stateRef = AtomicReference(ServerState(secret, maxTries, finished = false))
       val isClosed = AtomicBoolean(false)
@@ -82,7 +82,7 @@ object GuessANumber:
 
     on[Client]:
       val clientId = peerAddress.asInstanceOf[String]
-      val incomingResults = asLocal[Client, Server](responsesOnServer)
+      val incomingResults = asLocal(responsesOnServer)
       val done = CountDownLatch(1)
 
       incomingResults.subscribe: result =>

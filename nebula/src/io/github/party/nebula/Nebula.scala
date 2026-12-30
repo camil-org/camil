@@ -113,8 +113,8 @@ object Nebula:
         Choreography:
           val roundAtCoordinator = on[Coordinator](round)
           val modelAtCoordinator = on[Coordinator](take(state.globalModel))
-          val currentRound = broadcast[Coordinator, Int](roundAtCoordinator)
-          val currentModel = broadcast[Coordinator, Model](modelAtCoordinator)
+          val currentRound = broadcast(roundAtCoordinator)
+          val currentModel = broadcast(modelAtCoordinator)
 
           val participantUpdate = on[Participant]:
             val nodeId = peerAddress.asInstanceOf[String]
@@ -166,10 +166,10 @@ object Nebula:
     val updateAtParticipants = on[Participant](take(state.lastLocalUpdate))
 
     on[Dashboard]:
-      val finalModel = asLocal[Dashboard, Coordinator](finalModelAtCoordinator)
-      val summaries = asLocal[Dashboard, Coordinator](summariesAtCoordinator)
-      val topologies = asLocalAll[Dashboard, Participant](topologyAtParticipants).toMap.toList.sortBy(_._1.toString)
-      val updates = asLocalAll[Dashboard, Participant](updateAtParticipants).toMap.toList.sortBy(_._1.toString)
+      val finalModel = asLocal(finalModelAtCoordinator)
+      val summaries = asLocal(summariesAtCoordinator)
+      val topologies = asLocalAll(topologyAtParticipants).toMap.toList.sortBy(_._1.toString)
+      val updates = asLocalAll(updateAtParticipants).toMap.toList.sortBy(_._1.toString)
 
       println("\n=== Nebula Dashboard ===")
       println(s"Collective seed: $AggregationSeed, federation radius: $FederationRadius, stability threshold: $StabilityThreshold")

@@ -102,9 +102,9 @@ object CardGame:
       println(s"[Dealer] Card for Player3: $c")
       c
 
-    val h1p1: Card = broadcast[Dealer, Card](initCard1)
-    val h1p2: Card = broadcast[Dealer, Card](initCard2)
-    val h1p3: Card = broadcast[Dealer, Card](initCard3)
+    val h1p1: Card = broadcast(initCard1)
+    val h1p2: Card = broadcast(initCard2)
+    val h1p3: Card = broadcast(initCard3)
 
     // ── Step 2: Each player decides whether to hit ──────────────────────────
 
@@ -165,7 +165,7 @@ object CardGame:
       println(s"[Dealer] Table card: $c")
       c
 
-    val tableCard: Card = broadcast[Dealer, Card](tableCardOnDealer)
+    val tableCard: Card = broadcast(tableCardOnDealer)
 
     // ── Step 5: Each player determines if they won ──────────────────────────
 

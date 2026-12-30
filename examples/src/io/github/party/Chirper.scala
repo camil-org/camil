@@ -68,7 +68,7 @@ object Chirper:
             Thread.sleep(betweenStepsDelayMs)
 
     val viewsOnServer = on[Server]:
-      val commandStreams = asLocalAll[Server, Client](commandsOnClient).toMap
+      val commandStreams = asLocalAll(commandsOnClient).toMap
       println(s"[Server] Tracking ${commandStreams.size} command stream(s).")
 
       val mergedCommands = Signal.merge(commandStreams.values.toSeq)
@@ -113,7 +113,7 @@ object Chirper:
 
     on[Client]:
       val sessionId = peerAddress.asInstanceOf[String]
-      val incomingViews = asLocal[Client, Server](viewsOnServer)
+      val incomingViews = asLocal(viewsOnServer)
       val done = CountDownLatch(1)
 
       incomingViews.subscribe: view =>

@@ -32,7 +32,7 @@ object QuickSort:
   private def sortAtA(listAtA: List[Int] on A)(using Network, Placement, Choreography): List[Int] on A = Choreography:
     val doneAtA: Boolean on A = on[A]:
       take(listAtA).size <= 1
-    if broadcast[A, Boolean](doneAtA) then listAtA
+    if broadcast(doneAtA) then listAtA
     else
       val partitionAtA: Partition on A = on[A]:
         partition(take(listAtA))
@@ -48,7 +48,7 @@ object QuickSort:
   private def sortAtB(listAtB: List[Int] on B)(using Network, Placement, Choreography): List[Int] on B = Choreography:
     val doneAtB: Boolean on B = on[B]:
       take(listAtB).size <= 1
-    if broadcast[B, Boolean](doneAtB) then listAtB
+    if broadcast(doneAtB) then listAtB
     else
       val partitionAtB: Partition on B = on[B]:
         partition(take(listAtB))
@@ -64,7 +64,7 @@ object QuickSort:
   private def sortAtC(listAtC: List[Int] on C)(using Network, Placement, Choreography): List[Int] on C = Choreography:
     val doneAtC: Boolean on C = on[C]:
       take(listAtC).size <= 1
-    if broadcast[C, Boolean](doneAtC) then listAtC
+    if broadcast(doneAtC) then listAtC
     else
       val partitionAtC: Partition on C = on[C]:
         partition(take(listAtC))

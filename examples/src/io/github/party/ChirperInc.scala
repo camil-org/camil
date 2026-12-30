@@ -74,7 +74,7 @@ object ChirperInc:
             Thread.sleep(betweenStepsDelayMs)
 
     val deltasOnServer = on[Server]:
-      val commandStreams = asLocalAll[Server, Client](commandsOnClient).toMap
+      val commandStreams = asLocalAll(commandsOnClient).toMap
       println(s"[Server] Tracking ${commandStreams.size} command stream(s).")
 
       val mergedCommands = Signal.merge(commandStreams.values.toSeq)
@@ -120,7 +120,7 @@ object ChirperInc:
 
     on[Client]:
       val sessionId = peerAddress.asInstanceOf[String]
-      val incomingDeltas = asLocal[Client, Server](deltasOnServer)
+      val incomingDeltas = asLocal(deltasOnServer)
       val done = CountDownLatch(1)
       val lock = new AnyRef
       var state = FilteredState("", List.empty)

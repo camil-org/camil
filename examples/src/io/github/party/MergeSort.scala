@@ -57,7 +57,7 @@ object MergeSort:
   def sortAtAlice(listAtA: List[Long] on Alice)(using Network, Placement, Choreography): List[Long] on Alice = Choreography:
     val isSmall: Boolean on Alice = on[Alice]:
       take(listAtA).length <= 1
-    val isSmallAll = broadcast[Alice, Boolean](isSmall)
+    val isSmallAll = broadcast(isSmall)
     if isSmallAll then listAtA
     else
       val pivot: Int on Alice = on[Alice]:
@@ -78,7 +78,7 @@ object MergeSort:
   def sortAtBob(listAtB: List[Long] on Bob)(using Network, Placement, Choreography): List[Long] on Bob = Choreography:
     val isSmall: Boolean on Bob = on[Bob]:
       take(listAtB).length <= 1
-    val isSmallAll = broadcast[Bob, Boolean](isSmall)
+    val isSmallAll = broadcast(isSmall)
     if isSmallAll then listAtB
     else
       val pivot: Int on Bob = on[Bob]:
@@ -100,7 +100,7 @@ object MergeSort:
   def sortAtCarol(listAtC: List[Long] on Carol)(using Network, Placement, Choreography): List[Long] on Carol = Choreography:
     val isSmall: Boolean on Carol = on[Carol]:
       take(listAtC).length <= 1
-    val isSmallAll = broadcast[Carol, Boolean](isSmall)
+    val isSmallAll = broadcast(isSmall)
     if isSmallAll then listAtC
     else
       val pivot: Int on Carol = on[Carol]:
@@ -131,12 +131,12 @@ object MergeSort:
     Choreography:
       val isPrefixEmpty: Boolean on Bob = on[Bob]:
         take(prefixAtB).isEmpty
-      val isPrefixEmptyAll = broadcast[Bob, Boolean](isPrefixEmpty)
+      val isPrefixEmptyAll = broadcast(isPrefixEmpty)
       if isPrefixEmptyAll then comm[Carol, Alice](suffixAtC)
       else
         val isSuffixEmpty: Boolean on Carol = on[Carol]:
           take(suffixAtC).isEmpty
-        val isSuffixEmptyAll = broadcast[Carol, Boolean](isSuffixEmpty)
+        val isSuffixEmptyAll = broadcast(isSuffixEmpty)
         if isSuffixEmptyAll then comm[Bob, Alice](prefixAtB)
         else
           val headPrefixAtB: Long on Bob = on[Bob]:
@@ -146,7 +146,7 @@ object MergeSort:
             take(suffixAtC).head
           val cmp: Boolean on Carol = on[Carol]:
             take(headPrefixAtC) <= take(headSuffixAtC)
-          val cmpAll = broadcast[Carol, Boolean](cmp)
+          val cmpAll = broadcast(cmp)
           if cmpAll then
             val headAtA = comm[Bob, Alice](headPrefixAtB)
             val restPrefixAtB: List[Long] on Bob = on[Bob]:
@@ -171,12 +171,12 @@ object MergeSort:
     Choreography:
       val isPrefixEmpty: Boolean on Carol = on[Carol]:
         take(prefixAtC).isEmpty
-      val isPrefixEmptyAll = broadcast[Carol, Boolean](isPrefixEmpty)
+      val isPrefixEmptyAll = broadcast(isPrefixEmpty)
       if isPrefixEmptyAll then comm[Alice, Bob](suffixAtA)
       else
         val isSuffixEmpty: Boolean on Alice = on[Alice]:
           take(suffixAtA).isEmpty
-        val isSuffixEmptyAll = broadcast[Alice, Boolean](isSuffixEmpty)
+        val isSuffixEmptyAll = broadcast(isSuffixEmpty)
         if isSuffixEmptyAll then comm[Carol, Bob](prefixAtC)
         else
           val headPrefixAtC: Long on Carol = on[Carol]:
@@ -186,7 +186,7 @@ object MergeSort:
             take(suffixAtA).head
           val cmp: Boolean on Alice = on[Alice]:
             take(headPrefixAtA) <= take(headSuffixAtA)
-          val cmpAll = broadcast[Alice, Boolean](cmp)
+          val cmpAll = broadcast(cmp)
           if cmpAll then
             val headAtB = comm[Carol, Bob](headPrefixAtC)
             val restPrefixAtC: List[Long] on Carol = on[Carol]:
@@ -211,12 +211,12 @@ object MergeSort:
     Choreography:
       val isPrefixEmpty: Boolean on Alice = on[Alice]:
         take(prefixAtA).isEmpty
-      val isPrefixEmptyAll = broadcast[Alice, Boolean](isPrefixEmpty)
+      val isPrefixEmptyAll = broadcast(isPrefixEmpty)
       if isPrefixEmptyAll then comm[Bob, Carol](suffixAtB)
       else
         val isSuffixEmpty: Boolean on Bob = on[Bob]:
           take(suffixAtB).isEmpty
-        val isSuffixEmptyAll = broadcast[Bob, Boolean](isSuffixEmpty)
+        val isSuffixEmptyAll = broadcast(isSuffixEmpty)
         if isSuffixEmptyAll then comm[Alice, Carol](prefixAtA)
         else
           val headPrefixAtA: Long on Alice = on[Alice]:
@@ -226,7 +226,7 @@ object MergeSort:
             take(suffixAtB).head
           val cmp: Boolean on Bob = on[Bob]:
             take(headPrefixAtB) <= take(headSuffixAtB)
-          val cmpAll = broadcast[Bob, Boolean](cmp)
+          val cmpAll = broadcast(cmp)
           if cmpAll then
             val headAtC = comm[Alice, Carol](headPrefixAtA)
             val restPrefixAtA: List[Long] on Alice = on[Alice]:

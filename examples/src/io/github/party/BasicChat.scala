@@ -46,7 +46,7 @@ object BasicChat:
           Thread.sleep(betweenMessagesDelayMs)
 
     val broadcastOnServer = on[Server]:
-      val submissionStreams = asLocalAll[Server, Client](submissionsOnClient).toMap
+      val submissionStreams = asLocalAll(submissionsOnClient).toMap
       println(s"[Server] Tracking ${submissionStreams.size} client stream(s).")
 
       val mergedSubmissions = Signal.merge(submissionStreams.values.toSeq)
@@ -74,7 +74,7 @@ object BasicChat:
 
     on[Client]:
       val clientId = peerAddress.asInstanceOf[String]
-      val incomingBroadcast = asLocal[Client, Server](broadcastOnServer)
+      val incomingBroadcast = asLocal(broadcastOnServer)
       val done = CountDownLatch(1)
       val lock = new AnyRef
       var history = List.empty[Entry]

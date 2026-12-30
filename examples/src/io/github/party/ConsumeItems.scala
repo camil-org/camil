@@ -22,7 +22,7 @@ object ConsumeItems:
   private def consume(remaining: List[Int] on A)(using Network, Placement, Choreography): Unit = Choreography:
     val hasMore: Boolean on A = on[A]:
       take(remaining).nonEmpty
-    if broadcast[A, Boolean](hasMore) then
+    if broadcast(hasMore) then
       val headAtA: Int on A = on[A]:
         take(remaining).head
       val tailAtA: List[Int] on A = on[A]:

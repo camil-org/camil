@@ -45,7 +45,7 @@ object GraffitiRPC:
           Thread.sleep(betweenActionsDelayMs)
 
     val repliesOnServer = on[Server]:
-      val actionStreams = asLocalAll[Server, Client](actionsOnClient).toMap
+      val actionStreams = asLocalAll(actionsOnClient).toMap
       println(s"[Server] Tracking ${actionStreams.size} Graffiti RPC client stream(s).")
 
       val mergedActions = Signal.merge(actionStreams.values.toSeq)
@@ -85,7 +85,7 @@ object GraffitiRPC:
 
     on[Client]:
       val clientId = peerAddress.asInstanceOf[String]
-      val incomingReplies = asLocal[Client, Server](repliesOnServer)
+      val incomingReplies = asLocal(repliesOnServer)
       val done = CountDownLatch(1)
 
       incomingReplies.subscribe: reply =>
