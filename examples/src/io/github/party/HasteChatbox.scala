@@ -1,24 +1,19 @@
 package io.github.party
 
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
-import scala.concurrent.Await
+import java.util.concurrent.{ CountDownLatch, LinkedBlockingQueue, TimeUnit }
+
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.{ Await, Future }
 
 import io.github.party.Multitier
 import io.github.party.Multitier.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.MultitierHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
+import io.github.party.handlers.{ MultitierHandler, PlacementTypeHandler }
 import io.github.party.network.Network.*
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.on
 import io.github.party.raise.Raise
@@ -64,7 +59,7 @@ object HasteChatbox:
         emitter.emit(Bye(sessionId))
 
     val deliveriesOnServer = on[Server]:
-      val commandStreams = asLocalAll[Server, Client](commandsOnClient).toMap
+      val commandStreams = asLocalAll(commandsOnClient).toMap
       println(s"[Server] Tracking ${commandStreams.size} client stream(s).")
 
       val mergedCommands = Signal.merge(commandStreams.values.toSeq)
@@ -104,7 +99,7 @@ object HasteChatbox:
 
     on[Client]:
       val sessionId = peerAddress.asInstanceOf[String]
-      val incomingDeliveries = asLocal[Client, Server](deliveriesOnServer)
+      val incomingDeliveries = asLocal(deliveriesOnServer)
       val mailbox = new LinkedBlockingQueue[String]()
       val closed = new AtomicBoolean(false)
 

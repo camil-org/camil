@@ -1,21 +1,18 @@
 package io.github.party
 
 import java.util.concurrent.CountDownLatch
-import scala.concurrent.Await
+
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.{ Await, Future }
 
 import io.github.party.Multitier
 import io.github.party.Multitier.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.MultitierHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
+import io.github.party.handlers.{ MultitierHandler, PlacementTypeHandler }
 import io.github.party.network.Network.peerAddress
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.on
@@ -94,7 +91,7 @@ object ShoppingList:
           Thread.sleep(betweenCommandsDelayMs)
 
     val serverEventsOnServer = on[Server]:
-      val commandStreams = asLocalAll[Server, Client](commandsOnClient).toMap
+      val commandStreams = asLocalAll(commandsOnClient).toMap
       println(s"[Server] Tracking ${commandStreams.size} shopping client stream(s).")
 
       val mergedCommands = Signal.merge(commandStreams.values.toSeq)
@@ -164,8 +161,8 @@ object ShoppingList:
 
     on[Client]:
       val clientId = peerAddress.asInstanceOf[String]
-      val incomingReplies = asLocal[Client, Server](repliesOnServer)
-      val incomingStates = asLocal[Client, Server](statesOnServer)
+      val incomingReplies = asLocal(repliesOnServer)
+      val incomingStates = asLocal(statesOnServer)
       val done = CountDownLatch(2)
 
       incomingReplies.subscribe: reply =>

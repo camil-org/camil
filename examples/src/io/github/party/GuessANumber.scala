@@ -1,23 +1,19 @@
 package io.github.party
 
 import java.util.concurrent.CountDownLatch
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
-import scala.concurrent.Await
+import java.util.concurrent.atomic.{ AtomicBoolean, AtomicReference }
+
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.{ Await, Future }
 
 import io.github.party.Multitier
 import io.github.party.Multitier.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.MultitierHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
+import io.github.party.handlers.{ MultitierHandler, PlacementTypeHandler }
 import io.github.party.network.Network.peerAddress
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.on
 import io.github.party.raise.Raise
@@ -61,7 +57,7 @@ object GuessANumber:
           emitter.emit(guess)
 
     val responsesOnServer = on[Server]:
-      val incomingGuesses = asLocal[Server, Client](guessesOnClient)
+      val incomingGuesses = asLocal(guessesOnClient)
       val (responseSignal, responseEmitter) = Signal.make[GuessResult]
       val stateRef = AtomicReference(ServerState(secret, maxTries, finished = false))
       val isClosed = AtomicBoolean(false)
@@ -86,7 +82,7 @@ object GuessANumber:
 
     on[Client]:
       val clientId = peerAddress.asInstanceOf[String]
-      val incomingResults = asLocal[Client, Server](responsesOnServer)
+      val incomingResults = asLocal(responsesOnServer)
       val done = CountDownLatch(1)
 
       incomingResults.subscribe: result =>

@@ -1,36 +1,31 @@
 package io.github.party
 
-import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.network.Network
-import io.github.party.network.Network.*
-import io.github.party.placement.Placement
-import io.github.party.placement.PlacementType.on
-import io.github.party.Choreography.*
-import io.github.party.placement.PeerScope.take
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
-import io.github.party.raise.Raise
-import io.github.party.network.NetworkError
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.handlers.ChoreographyHandler
-import io.github.party.distributed.InMemoryNetwork
-import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
-import scala.concurrent.Await
 import java.util.UUID
-import io.github.party.handlers.MultitierHandler
-import io.github.party.handlers.CollectiveHandler
+
+import scala.concurrent.duration.Duration
+import scala.caps.{ Stateful, SharedCapability }
+import scala.concurrent.duration.DurationInt
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.{ Await, Future }
+
+import io.github.party.network.{ Network, NetworkError }
+import io.github.party.network.Network.*
+import io.github.party.placement.{ Placement, PeerScope }
+import io.github.party.placement.PlacementType.on
+import io.github.party.placement.PeerScope.take
+import io.github.party.Choreography
+import io.github.party.Choreography.*
+import io.github.party.peers.Peers.{ Peer, PeerTag }
+import io.github.party.peers.Peers.Cardinality.*
+import io.github.party.raise.Raise
+import io.github.party.handlers.*
+import io.github.party.distributed.InMemoryNetwork
 import io.github.party.signal.Signal.signalBuilder
 import io.github.party.signal.Signal
 import io.github.party.Multitier.*
 import io.github.party.Collective.*
-import scala.concurrent.duration.DurationInt
 import io.github.party.CollectiveBuildingBlocks.DistanceSensor
 import io.github.party.CollectiveBuildingBlocks.DistanceSensor.nbrRange
-import io.github.party.Choreography
-import scala.caps.Stateful
-import scala.caps.SharedCapability
-import io.github.party.placement.PeerScope
 
 object CityEvt:
   type Cloud <: { type Tie <: Single[Edge] & Multiple[Smartphone] }
@@ -155,5 +150,5 @@ object CityEvt:
 
     // Wait for both peers to finish
     val combinedFuture = Future.sequence(Seq(clientFuture, primaryFuture, smartphone1Future, smartphone2Future))
-    Await.result(combinedFuture, scala.concurrent.duration.Duration.Inf)
+    Await.result(combinedFuture, Duration.Inf)
 end CityEvt

@@ -1,21 +1,18 @@
 package io.github.party
 
 import java.util.concurrent.CountDownLatch
-import scala.concurrent.Await
+
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.{ Await, Future }
 
 import io.github.party.Multitier
 import io.github.party.Multitier.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.MultitierHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
+import io.github.party.handlers.{ MultitierHandler, PlacementTypeHandler }
 import io.github.party.network.Network.peerAddress
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.on
 import io.github.party.raise.Raise
@@ -49,7 +46,7 @@ object BasicChat:
           Thread.sleep(betweenMessagesDelayMs)
 
     val broadcastOnServer = on[Server]:
-      val submissionStreams = asLocalAll[Server, Client](submissionsOnClient).toMap
+      val submissionStreams = asLocalAll(submissionsOnClient).toMap
       println(s"[Server] Tracking ${submissionStreams.size} client stream(s).")
 
       val mergedSubmissions = Signal.merge(submissionStreams.values.toSeq)
@@ -77,7 +74,7 @@ object BasicChat:
 
     on[Client]:
       val clientId = peerAddress.asInstanceOf[String]
-      val incomingBroadcast = asLocal[Client, Server](broadcastOnServer)
+      val incomingBroadcast = asLocal(broadcastOnServer)
       val done = CountDownLatch(1)
       val lock = new AnyRef
       var history = List.empty[Entry]

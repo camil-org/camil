@@ -1,20 +1,16 @@
 package io.github.party
 
-import scala.concurrent.Await
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.{ Await, Future }
 
 import io.github.party.Multitier
 import io.github.party.Multitier.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.MultitierHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
+import io.github.party.handlers.{ MultitierHandler, PlacementTypeHandler }
 import io.github.party.network.Network.*
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.on
@@ -108,7 +104,7 @@ object TicketTrader:
 
     on[Buyer]:
       val (preference, buyerLocation) = take(buyerSnapshot)
-      val allOffers = asLocalAll[Buyer, Vendor](vendorOffer).values.toList.sortBy(_.vendorId)
+      val allOffers = asLocalAll(vendorOffer).values.toList.sortBy(_.vendorId)
       println(s"[Buyer $peerAddress] Collected ${allOffers.size} offers.")
       allOffers.foreach: offer =>
         val offerDistance = distance(buyerLocation, offer.location)

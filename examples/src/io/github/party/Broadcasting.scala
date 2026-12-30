@@ -2,19 +2,16 @@ package io.github.party
 
 import scala.concurrent.*
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.duration.Duration
-import scala.concurrent.duration.DurationInt
+import scala.concurrent.duration.{ Duration, DurationInt }
 
 import io.github.party.CollectiveBuildingBlocks.*
 import io.github.party.CollectiveBuildingBlocks.DistanceSensor.nbrRange
 import io.github.party.distributed.InMemoryNetwork
 import io.github.party.handlers.*
-import io.github.party.network.Network
 import io.github.party.network.Network.peerAddress
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.*
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.*
@@ -38,10 +35,8 @@ object Broadcasting:
   def broadcastingApp(using Network, Placement, Collective) =
     given DistanceSensor = NbrSensor.fromDevicePositions(devicePositions)
     val broadcastSignal = broadcasting(peerAddress == "node-1")
-    val unitOf = on[Node]:
-      take(broadcastSignal).subscribe { source =>
-        println(s"[$peerAddress] Received broadcast from source: $source")
-      }
+    on[Node]:
+      take(broadcastSignal).subscribe(source => println(s"[$peerAddress] Received broadcast from source: $source"))
     Thread.sleep(5000) // Keep the application running for a while to observe the output
 
   private def handleProgramForPeer[P <: Peer: PeerTag](net: Network)[V](program: (Network, Placement, Collective) ?=> V): V =

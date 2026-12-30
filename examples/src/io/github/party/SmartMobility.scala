@@ -1,37 +1,26 @@
 package io.github.party
 
-import scala.caps.SharedCapability
-import scala.caps.Stateful
-import scala.concurrent.Await
+import scala.caps.{ SharedCapability, Stateful }
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
-import scala.concurrent.duration.Duration
-import scala.concurrent.duration.DurationInt
+import scala.concurrent.duration.{ Duration, DurationInt }
+import scala.concurrent.{ Await, Future }
 
-import io.github.party.Choreography
 import io.github.party.Choreography.*
-import io.github.party.Collective
 import io.github.party.Collective.*
 import io.github.party.CollectiveBuildingBlocks.DistanceSensor
 import io.github.party.CollectiveBuildingBlocks.DistanceSensor.nbrRange
-import io.github.party.Multitier
 import io.github.party.Multitier.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.ChoreographyHandler
-import io.github.party.handlers.CollectiveHandler
-import io.github.party.handlers.MultitierHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
+import io.github.party.handlers.*
 import io.github.party.network.Network.peerAddress
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
-import io.github.party.placement.PlacementType.on
-import io.github.party.placement.PlacementType.place
+import io.github.party.placement.PlacementType.{ on, place }
 import io.github.party.raise.Raise
+import io.github.party.{ Choreography, Collective, Multitier }
 
 object SmartMobility:
   type Cloud <: { type Tie <: Single[Edge] & Multiple[Vehicle] }
@@ -286,7 +275,7 @@ object SmartMobility:
       registration
 
     val issuedTokensAtCloud = on[Cloud]:
-      val registrations = asLocalAll[Cloud, Vehicle](registrationAtVehicle).values.toList.sortBy(_.vehicleId)
+      val registrations = asLocalAll(registrationAtVehicle).values.toList.sortBy(_.vehicleId)
       val issuedTokens = registrations.map: registration =>
         registration.vehicleId -> VehicleToken(s"token-${registration.vehicleId}")
       val registry = issuedTokens.toMap
@@ -340,7 +329,7 @@ object SmartMobility:
       take(state.latestProbe)
 
     on[Edge]:
-      val probes = asLocalAll[Edge, Vehicle](latestProbeAtVehicle).values.toList.flatten.sortBy(_.vehicleId)
+      val probes = asLocalAll(latestProbeAtVehicle).values.toList.flatten.sortBy(_.vehicleId)
       val segmentStatuses = buildSegmentStatuses(probes)
       val lightPlans = buildLightPlans(segmentStatuses)
       val snapshot = RoutingSnapshot(segmentStatuses, lightPlans)

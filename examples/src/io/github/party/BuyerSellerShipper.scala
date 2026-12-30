@@ -6,13 +6,10 @@ import scala.concurrent.ExecutionContext.Implicits.global
 import io.github.party.Choreography
 import io.github.party.Choreography.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.ChoreographyHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
-import io.github.party.network.NetworkError
+import io.github.party.handlers.{ ChoreographyHandler, PlacementTypeHandler }
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.*
@@ -34,11 +31,7 @@ object BuyerSellerShipper:
 
   def buyerSellerShipperProtocol(using Network, Placement, Choreography) = Choreography:
     val orderAtBuyer = on[Buyer]:
-      val order = Order(
-        "Types and Programming Languages",
-        100,
-        Customer("Ada", "123 Main St"),
-      )
+      val order = Order("Types and Programming Languages", budget = 100, Customer("Ada", "123 Main St"))
       println(s"[Buyer] requesting '${order.title}' with budget ${order.budget}")
       order
 
@@ -50,7 +43,7 @@ object BuyerSellerShipper:
     val acceptedAtBuyer: Boolean on Buyer = on[Buyer]:
       val order = take(orderAtBuyer)
       take(quoteAtBuyer).exists(_.amount <= order.budget)
-    val accepted = broadcast[Buyer, Boolean](acceptedAtBuyer)
+    val accepted = broadcast(acceptedAtBuyer)
 
     if accepted then
       val operationAtBuyer: String on Buyer = on[Buyer]:

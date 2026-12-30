@@ -2,17 +2,14 @@ package io.github.party
 
 import scala.concurrent.*
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.duration.Duration
-import scala.concurrent.duration.DurationInt
+import scala.concurrent.duration.{ Duration, DurationInt }
 
 import io.github.party.Collective.*
-import io.github.party.CollectiveBuildingBlocks.DistanceSensor
-import io.github.party.CollectiveBuildingBlocks.distanceTo
+import io.github.party.CollectiveBuildingBlocks.{ distanceTo, DistanceSensor }
 import io.github.party.distributed.InMemoryNetwork
 import io.github.party.handlers.*
-import io.github.party.network.Network
 import io.github.party.network.Network.peerAddress
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.*
 import io.github.party.peers.Peers.Cardinality.*
 import io.github.party.placement.*

@@ -1,19 +1,15 @@
 package io.github.party
 
-import scala.concurrent.Await
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.{ Await, Future }
 
 import io.github.party.Choreography
 import io.github.party.Choreography.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.ChoreographyHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
-import io.github.party.network.NetworkError
+import io.github.party.handlers.{ ChoreographyHandler, PlacementTypeHandler }
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.*
@@ -106,9 +102,9 @@ object CardGame:
       println(s"[Dealer] Card for Player3: $c")
       c
 
-    val h1p1: Card = broadcast[Dealer, Card](initCard1)
-    val h1p2: Card = broadcast[Dealer, Card](initCard2)
-    val h1p3: Card = broadcast[Dealer, Card](initCard3)
+    val h1p1: Card = broadcast(initCard1)
+    val h1p2: Card = broadcast(initCard2)
+    val h1p3: Card = broadcast(initCard3)
 
     // ── Step 2: Each player decides whether to hit ──────────────────────────
 
@@ -169,7 +165,7 @@ object CardGame:
       println(s"[Dealer] Table card: $c")
       c
 
-    val tableCard: Card = broadcast[Dealer, Card](tableCardOnDealer)
+    val tableCard: Card = broadcast(tableCardOnDealer)
 
     // ── Step 5: Each player determines if they won ──────────────────────────
 

@@ -6,13 +6,10 @@ import scala.concurrent.ExecutionContext.Implicits.global
 import io.github.party.Choreography
 import io.github.party.Choreography.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.ChoreographyHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
-import io.github.party.network.NetworkError
+import io.github.party.handlers.{ ChoreographyHandler, PlacementTypeHandler }
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.*
@@ -34,7 +31,7 @@ object Karatsuba:
     val doneAtA: Boolean on A = on[A]:
       val (n1, n2) = take(valuesAtA)
       n1 < 10 || n2 < 10
-    if broadcast[A, Boolean](doneAtA) then
+    if broadcast(doneAtA) then
       on[A]:
         val (n1, n2) = take(valuesAtA)
         n1 * n2
@@ -66,7 +63,7 @@ object Karatsuba:
     val doneAtB: Boolean on B = on[B]:
       val (n1, n2) = take(valuesAtB)
       n1 < 10 || n2 < 10
-    if broadcast[B, Boolean](doneAtB) then
+    if broadcast(doneAtB) then
       on[B]:
         val (n1, n2) = take(valuesAtB)
         n1 * n2
@@ -98,7 +95,7 @@ object Karatsuba:
     val doneAtC: Boolean on C = on[C]:
       val (n1, n2) = take(valuesAtC)
       n1 < 10 || n2 < 10
-    if broadcast[C, Boolean](doneAtC) then
+    if broadcast(doneAtC) then
       on[C]:
         val (n1, n2) = take(valuesAtC)
         n1 * n2

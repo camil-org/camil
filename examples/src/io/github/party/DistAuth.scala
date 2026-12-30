@@ -10,13 +10,10 @@ import scala.concurrent.ExecutionContext.Implicits.global
 import io.github.party.Choreography
 import io.github.party.Choreography.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.ChoreographyHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
-import io.github.party.network.NetworkError
+import io.github.party.handlers.{ ChoreographyHandler, PlacementTypeHandler }
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.*
@@ -52,7 +49,7 @@ object DistAuth:
 
     val validAtIP: Boolean on IP = on[IP]:
       registry.get(take(usernameAtIP)).exists(_.hash == take(passwordHashAtIP))
-    val valid = broadcast[IP, Boolean](validAtIP)
+    val valid = broadcast(validAtIP)
 
     if valid then
       val tokenAtIP: AuthToken on IP = on[IP]:

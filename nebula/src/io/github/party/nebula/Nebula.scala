@@ -1,40 +1,26 @@
 package io.github.party.nebula
 
-import scala.caps.SharedCapability
-import scala.caps.Stateful
-import scala.concurrent.Await
+import scala.caps.{ SharedCapability, Stateful }
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
-import scala.concurrent.duration.Duration
-import scala.concurrent.duration.DurationInt
+import scala.concurrent.duration.{ Duration, DurationInt }
+import scala.concurrent.{ Await, Future }
 
-import io.github.party.Choreography
+import io.github.party.*
 import io.github.party.Choreography.*
-import io.github.party.Collective
 import io.github.party.Collective.*
-import io.github.party.CollectiveBuildingBlocks.DistanceSensor
 import io.github.party.CollectiveBuildingBlocks.DistanceSensor.nbrRange
-import io.github.party.CollectiveBuildingBlocks.G
-import io.github.party.Field
-import io.github.party.Multitier
+import io.github.party.CollectiveBuildingBlocks.{ DistanceSensor, G }
 import io.github.party.Multitier.*
-import io.github.party.NbrSensor
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.ChoreographyHandler
-import io.github.party.handlers.CollectiveHandler
-import io.github.party.handlers.MultitierHandler
-import io.github.party.handlers.PlacementTypeHandler
+import io.github.party.handlers.*
 import io.github.party.nebula.NebulaDomain.*
-import io.github.party.network.Network
 import io.github.party.network.Network.peerAddress
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.PeerScope.take
 import io.github.party.placement.Placement
-import io.github.party.placement.PlacementType.on
-import io.github.party.placement.PlacementType.place
+import io.github.party.placement.PlacementType.{ on, place }
 import io.github.party.raise.Raise
 
 object Nebula:
@@ -127,8 +113,8 @@ object Nebula:
         Choreography:
           val roundAtCoordinator = on[Coordinator](round)
           val modelAtCoordinator = on[Coordinator](take(state.globalModel))
-          val currentRound = broadcast[Coordinator, Int](roundAtCoordinator)
-          val currentModel = broadcast[Coordinator, Model](modelAtCoordinator)
+          val currentRound = broadcast(roundAtCoordinator)
+          val currentModel = broadcast(modelAtCoordinator)
 
           val participantUpdate = on[Participant]:
             val nodeId = peerAddress.asInstanceOf[String]
@@ -180,10 +166,10 @@ object Nebula:
     val updateAtParticipants = on[Participant](take(state.lastLocalUpdate))
 
     on[Dashboard]:
-      val finalModel = asLocal[Dashboard, Coordinator](finalModelAtCoordinator)
-      val summaries = asLocal[Dashboard, Coordinator](summariesAtCoordinator)
-      val topologies = asLocalAll[Dashboard, Participant](topologyAtParticipants).toMap.toList.sortBy(_._1.toString)
-      val updates = asLocalAll[Dashboard, Participant](updateAtParticipants).toMap.toList.sortBy(_._1.toString)
+      val finalModel = asLocal(finalModelAtCoordinator)
+      val summaries = asLocal(summariesAtCoordinator)
+      val topologies = asLocalAll(topologyAtParticipants).toMap.toList.sortBy(_._1.toString)
+      val updates = asLocalAll(updateAtParticipants).toMap.toList.sortBy(_._1.toString)
 
       println("\n=== Nebula Dashboard ===")
       println(s"Collective seed: $AggregationSeed, federation radius: $FederationRadius, stability threshold: $StabilityThreshold")

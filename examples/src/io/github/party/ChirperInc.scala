@@ -1,21 +1,18 @@
 package io.github.party
 
 import java.util.concurrent.CountDownLatch
-import scala.concurrent.Await
+
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.{ Await, Future }
 
 import io.github.party.Multitier
 import io.github.party.Multitier.*
 import io.github.party.distributed.InMemoryNetwork
-import io.github.party.handlers.MultitierHandler
-import io.github.party.handlers.PlacementTypeHandler
-import io.github.party.network.Network
+import io.github.party.handlers.{ MultitierHandler, PlacementTypeHandler }
 import io.github.party.network.Network.peerAddress
-import io.github.party.network.NetworkError
+import io.github.party.network.{ Network, NetworkError }
 import io.github.party.peers.Peers.Cardinality.*
-import io.github.party.peers.Peers.Peer
-import io.github.party.peers.Peers.PeerTag
+import io.github.party.peers.Peers.{ Peer, PeerTag }
 import io.github.party.placement.Placement
 import io.github.party.placement.PlacementType.on
 import io.github.party.raise.Raise
@@ -77,7 +74,7 @@ object ChirperInc:
             Thread.sleep(betweenStepsDelayMs)
 
     val deltasOnServer = on[Server]:
-      val commandStreams = asLocalAll[Server, Client](commandsOnClient).toMap
+      val commandStreams = asLocalAll(commandsOnClient).toMap
       println(s"[Server] Tracking ${commandStreams.size} command stream(s).")
 
       val mergedCommands = Signal.merge(commandStreams.values.toSeq)
@@ -123,7 +120,7 @@ object ChirperInc:
 
     on[Client]:
       val sessionId = peerAddress.asInstanceOf[String]
-      val incomingDeltas = asLocal[Client, Server](deltasOnServer)
+      val incomingDeltas = asLocal(deltasOnServer)
       val done = CountDownLatch(1)
       val lock = new AnyRef
       var state = FilteredState("", List.empty)
